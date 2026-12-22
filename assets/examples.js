@@ -411,6 +411,83 @@
   }
   Object.assign(types, {migration,teams,receipt});
   Object.assign(names, {migration:'迁移推演',teams:'概率试算',receipt:'逐步读图'});
+  function comments({body}) {
+    const posts = [
+      [92, '任务跑通一次，就把做法写成 Skill，下回能省事。'],
+      [76, '维护老程序，先把已经发现的 bug 修掉。'],
+      [31, '有人一直把这个 bug 当功能用，先写个测试把现有行为保下来。'],
+      [8, '换道题还管用吗？同一个模型，带和不带这个 Skill 各试几次。']
+    ];
+    body.innerHTML = `<p class="card-rule">给老师备课、给自己复习，各只能留一版。你会选同一版吗？</p>
+      <div class="comment-view"></div>
+      <label class="comment-limit"><input type="checkbox" checked>只读前两条</label>
+      <div class="comment-feed" role="list" aria-label="模拟评论"></div>
+      <p class="example-caption" aria-live="polite"></p>
+      <small>评论由编者根据课上两个话题拟写，赞数为假设值。</small>`;
+    const limit = $(body,'input'), feed = $(body,'.comment-feed');
+    let paired;
+    function update() {
+      const order = paired ? [0,3,1,2] : [0,1,2,3];
+      feed.innerHTML = order.slice(0,limit.checked ? 2 : 4).map((index,i) => {
+        const [likes,text] = posts[index];
+        const reply = paired && i%2 === 1;
+        return `<div role="listitem"><span>${likes} 赞</span><div>${reply ? '<b role="img" aria-label="回应">↳</b>' : ''}${text}</div></div>`;
+      }).join('');
+      $(body,'.example-caption').textContent = paired
+        ? limit.checked ? '一条建议，一条质疑。关于老程序的讨论，一条都没读到。'
+          : '每条建议后面都跟着一条回应。要找赞数第二高的那条，现在得读到第几条？'
+        : limit.checked ? '两个话题都看到了。只看前两条，能发现有人不同意吗？'
+          : '两条建议都排在反驳前面。赞数最少的那条，在回应哪一条建议？';
+      animate(feed);
+    }
+    controls($(body,'.comment-view'),['A　按赞数排','B　按争议配对'],0,i=>{paired=i===1;update();});
+    limit.addEventListener('change',update);
+  }
+  function seats({body}) {
+    const students = ['甲','乙','丙'];
+    body.innerHTML = `<p class="card-rule">假设三人一开始都看到还剩 1 个名额。你来决定提交顺序，比较两种登记办法。</p>
+      <table class="seat-book" aria-label="两种登记规则下的选课结果">
+        <thead><tr><th scope="col">提交申请</th><th scope="col">沿用旧余量</th><th scope="col">当场核验</th></tr></thead>
+        <tbody>${students.map(name=>`<tr><th scope="row"><button type="button">${name}提交</button></th><td></td><td></td></tr>`).join('')}</tbody>
+        <tfoot><tr><th scope="row"><button type="button">重来</button></th><td></td><td></td></tr></tfoot>
+      </table>
+      <p class="example-caption" aria-live="polite"></p>
+      <small>两套规则由编者设定。左边按最初查到的余量登记，右边逐人核验，登记一人就扣掉一个名额。</small>`;
+    const rows = all(body,'tbody tr'), totals = all(body,'tfoot td');
+    const order = [];
+    function update() {
+      const n = order.length;
+      rows.forEach((row,i)=>{
+        const rank = order.indexOf(students[i])+1, button = $(row,'button');
+        button.setAttribute('aria-disabled',String(rank>0));
+        button.textContent = students[i] + (rank ? ' · 第'+rank+'位' : '提交');
+        const [old,live] = all(row,'td');
+        old.textContent = rank ? '选上' : '待提交';
+        old.dataset.over = String(rank>1);
+        live.textContent = rank>1 ? '额满' : old.textContent;
+        row.dataset.done = String(rank>0);
+      });
+      totals[0].textContent = '登记 '+n+' 人';
+      totals[1].textContent = '登记 '+Math.min(n,1)+' 人';
+      totals[0].dataset.over = String(n>1);
+      $(body,'.example-caption').textContent = [
+        '两边都还空着一个名额。猜一猜，从第几个人开始，两边的结果会不同？',
+        `${order[0]}拿到了最后一个名额。另两人手里的查询结果还写着“剩余 1”。`,
+        `${order[1]}也凭旧的查询结果选上了，左边已经多收 1 人。右边查到名额已给了${order[0]}。`,
+        `三人按${order.join('、')}的顺序提交。左边人人都选上了，系统却多收了 2 人。右边只有${order[0]}选上。换个顺序，哪些结果会变？`
+      ][n];
+    }
+    rows.forEach((row,i)=>$(row,'button').addEventListener('click',()=>{
+      if (order.includes(students[i])) return;
+      order.push(students[i]);
+      update();
+      animate(row);
+    }));
+    $(body,'tfoot button').addEventListener('click',()=>{order.length=0;update();});
+    update();
+  }
+  Object.assign(types, {comments,seats});
+  Object.assign(names, {comments:'评论排序',seats:'名额推演'});
   function render({item, article, figures, esc, icon}) {
     const nav = document.querySelector('#demo-list');
     nav.replaceChildren();

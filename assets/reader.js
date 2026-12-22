@@ -227,7 +227,7 @@
     const source = $('.byline', frag);
     if (source) source.remove();
     article.innerHTML = `<header class="article-head">
-      <div class="kicker">${item.kind === 'lecture' ? '<span>' + item.label + '</span>' : item.kind === 'clip' ? '课程切片 · 合集外附录' : '课程总结'}</div>
+      <div class="kicker">${item.kind === 'lecture' ? '<span>' + item.label + '</span>' : item.label + (item.kind === 'clip' ? ' · 合集外附录' : '')}</div>
       <h1 id="article-title" tabindex="-1">${esc(item.title)}</h1>
       <div class="article-meta">
         <span class="film-time">${icon('clock')}${item.clock}</span>

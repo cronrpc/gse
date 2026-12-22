@@ -224,6 +224,35 @@
   .receipt .example-picture { aspect-ratio:16/9; }
   .demo[data-type=receipt] .example-options button { font-size:12px; padding:7px 6px; }
 }
+.comment-view { display:inline-block; vertical-align:middle; margin-right:14px; }
+.comment-limit { display:inline-flex; gap:8px; align-items:center; font-size:14px; padding:5px 2px 17px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.comment-limit input { width:17px; height:17px; cursor:pointer; accent-color:var(--accent); }
+.comment-feed, .prose .seat-book { background:var(--panel); border-radius:8px; border:1px solid var(--line); }
+.comment-feed [role=listitem] { display:grid; grid-template-columns:3em 1fr; align-items:baseline; gap:12px; padding:12px 16px; font-size:15px; }
+.comment-feed [role=listitem] + div { border-top:1px solid var(--fine); }
+.comment-feed [role=listitem]:nth-child(3) { border-top:1px dashed var(--line); }
+.comment-feed span { font:550 14px/1.5 var(--mono); text-align:right; color:var(--accent); white-space:nowrap; }
+.comment-feed b { margin-right:7px; color:var(--accent); }
+.prose .seat-book { table-layout:fixed; overflow:hidden; font-size:15px; font-variant-numeric:tabular-nums; }
+.prose .seat-book :is(th,td) { min-width:0; padding:7px 3px; text-align:center; }
+.prose .seat-book th { background:none; }
+.prose .seat-book tr:last-child th { border-bottom:0; }
+.seat-book thead { background:var(--tint); }
+.seat-book button { width:min(100%,6em); min-height:39px; font-size:14px; border:1px solid var(--line); border-radius:6px; color:var(--accent); }
+.seat-book button:hover { background:var(--light); border-color:var(--accent); }
+.seat-book button[aria-disabled=true] { cursor:default; color:var(--ink); background:transparent; border-color:transparent; }
+.seat-book button:focus-visible { outline-offset:0; }
+.seat-book [data-done=false] td { color:var(--muted); }
+.seat-book tfoot { background:var(--fade); font-weight:610; color:var(--accent); }
+.seat-book tfoot button { background:var(--panel); }
+.seat-book [data-over=true] { color:#a13d18; }
+[data-dark] .seat-book [data-over=true] { color:#ffab8e; }
+@media(max-width:720px) {
+  .comment-view .example-options { padding-bottom:8px; }
+  .comment-limit { padding:5px 2px 12px; }
+  .comment-feed [role=listitem] { font-size:14px; padding:10px; gap:9px; }
+  .comment-feed span, .prose .seat-book, .seat-book button { font-size:13px; }
+}
 @media print {
   .open-examples, .demo { display:none; }
 }
